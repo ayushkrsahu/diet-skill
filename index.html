@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F6F2" />
+  <meta name="description" content="Diet Skill — Personal offline nutrition tracker. Tap foods to add preset portions and automatically track calories, protein, carbs, fat, and fibre." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Diet Skill" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <title>Diet Skill — Personal Nutrition Tracker</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- iPhone Home Screen Install Helper (auto-hidden once installed as app) -->
+  <div id="ios-install-banner" class="ios-install-banner hidden" role="region" aria-label="Install Diet Skill on iPhone">
+    <div class="ios-install-text">
+      <strong>Add Diet Skill to Home Screen</strong>
+      <span>In Safari, tap <b>Share (↑)</b> → <b>Add to Home Screen</b> for full-screen offline app mode.</span>
+    </div>
+    <button id="btn-dismiss-ios-install" class="icon-btn-sm" type="button" aria-label="Dismiss install tip">✕</button>
+  </div>
+
+  <!-- Update Available Banner -->
+  <div id="update-banner" class="update-banner hidden" role="status" aria-live="polite">
+    <span>A new version of Diet Skill is ready. Your local data is preserved.</span>
+    <button id="btn-apply-update" class="btn-inline-light" type="button">Update</button>
+  </div>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="assets/icons/icon-192.png" alt="" class="brand-icon" width="32" height="32" />
+        <div class="brand-text">
+          <h1 class="brand-title">Diet Skill</h1>
+          <div class="date-nav">
+            <button id="btn-prev-day" class="icon-btn-sm" type="button" aria-label="Previous day">‹</button>
+            <button id="btn-today-label" class="date-label" type="button" title="Jump to today"></button>
+            <button id="btn-next-day" class="icon-btn-sm" type="button" aria-label="Next day">›</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="status-badge" class="status-badge" aria-live="polite">Online</span>
+        <button id="btn-theme-toggle" class="icon-btn" type="button" aria-label="Toggle Dark Mode" title="Toggle Dark Mode">☾</button>
+        <button id="btn-header-settings" class="icon-btn" type="button" aria-label="Open Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <!-- Sticky Mini Calorie Strip (appears while scrolling Today) -->
+    <div id="sticky-kcal-strip" class="sticky-kcal-strip hidden" aria-live="polite">
+      <div class="sticky-kcal-inner">
+        <span id="sticky-kcal-main">0 / 1,500 kcal</span>
+        <span id="sticky-kcal-rem" class="sticky-rem">1,500 left</span>
+      </div>
+      <div class="sticky-bar-track"><div id="sticky-bar-fill" class="sticky-bar-fill" style="width:0%"></div></div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ================= VIEW 1: TODAY DASHBOARD ================= -->
+    <section id="view-today" class="view active" aria-label="Today's Nutrition">
+      <!-- B. Daily Nutrition Progress -->
+      <section class="card progress-card" aria-label="Daily Nutrition Progress">
+        <div class="progress-top">
+          <div>
+            <span class="eyebrow">Daily Target</span>
+            <div class="kcal-headline">
+              <span id="cal-consumed">0</span>
+              <span class="kcal-sep">/</span>
+              <span id="cal-target">1,500</span>
+              <span class="kcal-unit">kcal</span>
+            </div>
+          </div>
+          <div class="remaining-box">
+            <span id="cal-remaining-val" class="remaining-num">1,500</span>
+            <span id="cal-remaining-label" class="remaining-sub">kcal remaining</span>
+          </div>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cal-progress-bar">
+          <div class="progress-fill" id="cal-progress-fill" style="width: 0%"></div>
+        </div>
+
+        <div class="macro-grid" aria-label="Macronutrient totals">
+          <div class="macro-pill">
+            <span class="macro-label">Protein</span>
+            <strong id="macro-protein">0 g</strong>
+            <span id="macro-protein-goal" class="macro-goal">/ 100g</span>
+            <div class="mini-bar"><div id="macro-protein-fill" class="mini-bar-fill" style="width:0%"></div></div>
+          </div>
+          <div class="macro-pill">
+            <span class="macro-label">Carbs</span>
+            <strong id="macro-carbs">0 g</strong>
+          </div>
+          <div class="macro-pill">
+            <span class="macro-label">Fat</span>
+            <strong id="macro-fat">0 g</strong>
+          </div>
+          <div class="macro-pill macro-pill-fibre">
+            <span class="macro-label">Fibre</span>
+            <strong id="macro-fibre">0 g</strong>
+            <span id="macro-fibre-goal" class="macro-goal">/ 25g</span>
+            <div class="mini-bar"><div id="macro-fibre-fill" class="mini-bar-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="oil-kpi-bar" aria-label="Sunflower oil counter">
+          <div class="oil-kpi-info">
+            <span class="oil-kpi-dot" aria-hidden="true">🫒</span>
+            <div>
+              <div class="oil-kpi-title">Oil: <span id="oil-kpi-count">2 tbsp</span></div>
+              <div class="oil-kpi-sub" id="oil-kpi-sub">30 ml · 240 kcal (1 tbsp = 120 kcal)</div>
+            </div>
+          </div>
+          <div class="oil-kpi-controls">
+            <button id="btn-oil-minus" class="oil-btn-minus" type="button" aria-label="Remove 1 tablespoon oil">−</button>
+            <button id="btn-oil-plus" class="oil-btn-plus" type="button" aria-label="Add 1 tablespoon oil">+1 tbsp</button>
+          </div>
+        </div>
+
+        <div class="water-kpi-bar" aria-label="Daily water intake counter">
+          <div class="oil-kpi-info">
+            <span class="water-kpi-dot" aria-hidden="true">💧</span>
+            <div>
+              <div class="oil-kpi-title">Water: <span id="water-kpi-count">0 ml</span></div>
+              <div class="oil-kpi-sub" id="water-kpi-sub">0 glasses (1 glass = 250 ml)</div>
+            </div>
+          </div>
+          <div class="oil-kpi-controls">
+            <button id="btn-water-minus" class="oil-btn-minus" type="button" aria-label="Remove 250 ml water">−</button>
+            <button id="btn-water-plus" class="water-btn-plus" type="button" aria-label="Add 250 ml water">+250 ml</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- C. Quick Add Foods -->
+      <section class="section-block" aria-label="Quick Add Foods">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Quick Add Foods</h2>
+            <p class="section-sub">Tap any photo to add its recommended preset portion.</p>
+          </div>
+        </div>
+
+        <div class="quick-controls">
+          <div class="dish-target-bar" role="group" aria-label="Target meal for added foods">
+            <span class="control-label">Add to:</span>
+            <button class="seg-btn active" data-target-dish="auto" type="button">Auto</button>
+            <button class="seg-btn" data-target-dish="dish1" type="button">Dish 1</button>
+            <button class="seg-btn" data-target-dish="dish2" type="button">Dish 2</button>
+          </div>
+
+          <div class="search-wrap">
+            <input id="food-search" class="search-input" type="search" placeholder="Search 53 foods (e.g. chicken, moong, mango)..." autocomplete="off" aria-label="Search foods" />
+          </div>
+        </div>
+
+        <div id="category-tabs" class="category-tabs" role="tablist" aria-label="Food categories"></div>
+        <div id="food-grid" class="food-grid" aria-live="polite"></div>
+      </section>
+
+      <!-- D. Your Meals (Fixed Base + Dish 1 + Dish 2) -->
+      <section class="section-block" aria-label="Your Meals">
+        <div class="section-head">
+          <h2 class="section-title">Your Meals</h2>
+          <div class="meal-head-right">
+            <button id="btn-repeat-yesterday" class="btn-repeat hidden" type="button">↻ Repeat Yesterday</button>
+            <button id="btn-clear-day" class="btn-text-danger" type="button">Clear Meals</button>
+          </div>
+        </div>
+
+        <!-- Fixed Daily Base -->
+        <div class="card meal-card fixed-base-card">
+          <div class="meal-card-head">
+            <div>
+              <span class="meal-badge badge-base">Fixed Daily Base</span>
+              <h3 class="meal-title">Automatic Daily Foundation</h3>
+            </div>
+            <div class="meal-total-kcal" id="fixed-base-kcal">410 kcal</div>
+          </div>
+          <p class="meal-note">Counted once per day automatically. Edit quantities anytime in Settings.</p>
+          <div id="fixed-base-list" class="meal-items-list"></div>
+        </div>
+
+        <!-- Dish 1: Protein Preparation -->
+        <div class="card meal-card">
+          <div class="meal-card-head">
+            <div>
+              <span class="meal-badge badge-dish1">Dish 1</span>
+              <h3 class="meal-title">Protein Preparation</h3>
+            </div>
+            <div class="meal-head-right">
+              <div class="meal-total-kcal" id="dish1-kcal">0 kcal</div>
+              <button class="btn-text-sm" id="btn-clear-dish1" type="button">Clear</button>
+            </div>
+          </div>
+          <div class="meal-macro-line" id="dish1-macros">P 0g · C 0g · F 0g · Fibre 0g</div>
+          <div id="dish1-list" class="meal-items-list"></div>
+        </div>
+
+        <!-- Dish 2: Flexible Meal -->
+        <div class="card meal-card">
+          <div class="meal-card-head">
+            <div>
+              <span class="meal-badge badge-dish2">Dish 2</span>
+              <h3 class="meal-title">Flexible Meal</h3>
+            </div>
+            <div class="meal-head-right">
+              <div class="meal-total-kcal" id="dish2-kcal">0 kcal</div>
+              <button class="btn-text-sm" id="btn-clear-dish2" type="button">Clear</button>
+            </div>
+          </div>
+          <div class="meal-macro-line" id="dish2-macros">P 0g · C 0g · F 0g · Fibre 0g</div>
+          <div id="dish2-list" class="meal-items-list"></div>
+        </div>
+      </section>
+
+      <!-- E. Combined Nutrition Summary & F. Final Total (Editable) -->
+      <section class="section-block" aria-label="Final Total and Daily Food Log">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Final Total &amp; Quick Edit</h2>
+            <p class="section-sub">Edit any weight (g, kg), volume (ml, L, tbsp), or count directly below.</p>
+          </div>
+          <span id="log-count-pill" class="count-pill">0 items</span>
+        </div>
+        <div class="card">
+          <div id="daily-log-list" class="log-list"></div>
+          <div id="final-total-footer" class="final-total-summary"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================= VIEW 2: RECIPES & COMBINATIONS ================= -->
+    <section id="view-recipes" class="view" aria-label="Recipes and Combinations">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Recipes &amp; Combinations</h2>
+          <p class="section-sub">One tap adds all ingredients with their preset portions (fixed base is never double-counted).</p>
+        </div>
+        <button id="btn-open-recipe-modal" class="btn-primary-sm" type="button">+ New Recipe</button>
+      </div>
+
+      <div id="recipes-list" class="recipes-grid"></div>
+    </section>
+
+    <!-- ================= VIEW 3: HISTORY & INSIGHTS ================= -->
+    <section id="view-history" class="view" aria-label="History and Insights">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">History &amp; Insights</h2>
+          <p class="section-sub">Local daily records preserved across days.</p>
+        </div>
+      </div>
+
+      <section class="card insights-card" aria-label="7-Day Averages">
+        <span class="eyebrow">Last 7 Logged Days Average</span>
+        <div class="insights-grid">
+          <div class="insight-stat">
+            <span class="insight-label">Avg Calories</span>
+            <strong id="avg-7d-cal">0 kcal</strong>
+          </div>
+          <div class="insight-stat">
+            <span class="insight-label">Avg Protein</span>
+            <strong id="avg-7d-pro">0 g</strong>
+          </div>
+          <div class="insight-stat">
+            <span class="insight-label">Avg Fibre</span>
+            <strong id="avg-7d-fib">0 g</strong>
+          </div>
+          <div class="insight-stat">
+            <span class="insight-label">Avg Weight</span>
+            <strong id="avg-7d-wt">—</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Morning Body Weight Log -->
+      <section class="card weight-card" aria-label="Morning Body Weight Log">
+        <div class="settings-card-head">
+          <h3 class="card-subtitle">Morning Weight (<span id="weight-date-label">Today</span>)</h3>
+        </div>
+        <div class="weight-input-row">
+          <input id="input-morning-weight" type="number" inputmode="decimal" min="20" max="250" step="0.1" class="num-input" placeholder="e.g. 74.5" aria-label="Morning weight in kg" style="flex:1;text-align:left;" />
+          <span class="qty-unit">kg</span>
+          <button id="btn-save-weight" class="btn-primary-sm" type="button">Save</button>
+        </div>
+      </section>
+
+      <!-- Compare Two Days -->
+      <section class="card compare-card" aria-label="Compare Two Days">
+        <h3 class="card-subtitle">Compare Two Days</h3>
+        <div class="compare-selectors">
+          <select id="compare-day-a" class="select-input" aria-label="First day to compare"></select>
+          <span class="compare-vs">vs</span>
+          <select id="compare-day-b" class="select-input" aria-label="Second day to compare"></select>
+        </div>
+        <div id="compare-result" class="compare-result"></div>
+      </section>
+
+      <div class="section-head">
+        <h3 class="section-title-sm">Logged Days</h3>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+
+    <!-- ================= VIEW 4: SETTINGS ================= -->
+    <section id="view-settings" class="view" aria-label="Settings">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Settings</h2>
+          <p class="section-sub">Customize targets, presets, fixed daily base, and backups.</p>
+        </div>
+      </div>
+
+      <!-- Daily Target & Chicken Yield -->
+      <section class="card settings-card">
+        <h3 class="card-subtitle">Targets &amp; Calculations</h3>
+        <div class="form-row">
+          <label for="set-cal-target">Daily Calorie Target (kcal)</label>
+          <input id="set-cal-target" type="number" inputmode="numeric" min="800" max="5000" step="50" class="num-input" />
+        </div>
+        <div class="form-row">
+          <label for="set-protein-target">Daily Protein Target (g)</label>
+          <input id="set-protein-target" type="number" inputmode="numeric" min="30" max="300" step="5" class="num-input" />
+        </div>
+        <div class="form-row">
+          <label for="set-fibre-target">Daily Fibre Target (g)</label>
+          <input id="set-fibre-target" type="number" inputmode="numeric" min="10" max="100" step="1" class="num-input" />
+        </div>
+        <div class="form-row">
+          <label for="set-theme">Appearance (OLED Dark Mode)</label>
+          <select id="set-theme" class="select-input" style="max-width:160px;">
+            <option value="system">Auto (System)</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark (OLED)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="set-chicken-yield">Chicken Leg Edible Yield (%)</label>
+            <p class="field-hint">Excludes bone weight. 65% turns 500 g bone-in into 325 g raw edible meat.</p>
+          </div>
+          <input id="set-chicken-yield" type="number" inputmode="numeric" min="30" max="100" step="1" class="num-input" />
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="set-rice-veg">Default Vegetable Paired with Basmati Rice</label>
+            <p class="field-hint">Basmati rice is always paired with a vegetable in Dish 2.</p>
+          </div>
+          <select id="set-rice-veg" class="select-input"></select>
+        </div>
+      </section>
+
+      <!-- Fixed Daily Base -->
+      <section class="card settings-card">
+        <div class="settings-card-head">
+          <h3 class="card-subtitle">Fixed Daily Base (~410 kcal default)</h3>
+          <label class="toggle-wrap">
+            <input id="set-fb-enabled" type="checkbox" />
+            <span>Include daily</span>
+          </label>
+        </div>
+        <div class="form-row">
+          <label for="set-fb-oil">Sunflower Oil (ml) — 30 ml = 2 tbsp</label>
+          <input id="set-fb-oil" type="number" inputmode="decimal" min="0" max="200" step="5" class="num-input" />
+        </div>
+        <div class="form-row">
+          <label for="set-fb-curd">Regular Curd (g)</label>
+          <input id="set-fb-curd" type="number" inputmode="decimal" min="0" max="1000" step="10" class="num-input" />
+        </div>
+        <div class="form-row">
+          <label for="set-fb-masala">Masala Allowance (kcal)</label>
+          <input id="set-fb-masala" type="number" inputmode="decimal" min="0" max="500" step="10" class="num-input" />
+        </div>
+        <div class="form-row">
+          <label for="set-fb-chutney">Coriander-Mint Chutney (g)</label>
+          <input id="set-fb-chutney" type="number" inputmode="decimal" min="0" max="200" step="5" class="num-input" />
+        </div>
+        <div class="settings-actions">
+          <button id="btn-save-settings" class="btn-primary" type="button">Save Settings</button>
+          <button id="btn-reset-settings" class="btn-secondary" type="button">Reset to Defaults</button>
+        </div>
+      </section>
+
+      <!-- Custom Food Presets -->
+      <section class="card settings-card">
+        <div class="settings-card-head">
+          <h3 class="card-subtitle">Food Portion Presets</h3>
+          <button id="btn-reset-all-presets" class="btn-text-sm" type="button">Reset All</button>
+        </div>
+        <p class="field-hint">Adjust any food's one-tap default quantity below.</p>
+        <div id="presets-editor-list" class="presets-editor-list"></div>
+      </section>
+
+      <!-- GitHub Private Gist Sync (iPhone <-> Laptop) -->
+      <section class="card settings-card" aria-label="GitHub Cloud Sync">
+        <div class="settings-card-head">
+          <h3 class="card-subtitle">GitHub Sync (iPhone ↔ Laptop)</h3>
+          <span id="gh-sync-badge" class="status-badge">Off</span>
+        </div>
+        <p class="field-hint">Saves your history privately in a Secret GitHub Gist so both your iPhone and laptop stay synced. Your token stays only on this device.</p>
+        <div class="form-stack" style="margin-top:10px;">
+          <label for="gh-token-input">GitHub Personal Access Token (gist scope)</label>
+          <input id="gh-token-input" type="password" class="text-input" placeholder="ghp_... or github_pat_..." autocomplete="off" />
+
+          <label for="gh-gist-id-input">Private Gist ID <span class="field-hint" style="display:inline;">(leave blank on first device to auto-create)</span></label>
+          <div class="picker-row">
+            <input id="gh-gist-id-input" type="text" class="text-input" placeholder="Auto-created on first sync" autocomplete="off" />
+            <button id="btn-copy-gist-id" class="btn-secondary" type="button" style="flex:0 0 auto;min-width:78px;">Copy ID</button>
+          </div>
+
+          <label class="checkbox-row" style="margin:8px 0;">
+            <input id="gh-autosync-toggle" type="checkbox" checked />
+            <span>Auto-sync changes when online</span>
+          </label>
+        </div>
+        <p id="gh-sync-status" class="field-hint">Not connected.</p>
+        <div class="settings-actions">
+          <button id="btn-gh-sync-now" class="btn-primary" type="button">Connect &amp; Sync Now</button>
+          <button id="btn-gh-disconnect" class="btn-secondary" type="button">Disconnect</button>
+        </div>
+      </section>
+
+      <!-- Backup, Restore & Export -->
+      <section class="card settings-card">
+        <h3 class="card-subtitle">Data &amp; Backup (Local Storage)</h3>
+        <p class="field-hint">All data stays privately on this device. Safari and Chrome on iPhone do not share local storage — use JSON backup to transfer data between browsers.</p>
+        <div class="backup-grid">
+          <button id="btn-export-json" class="btn-secondary" type="button">Export JSON Backup</button>
+          <label class="btn-secondary file-btn">
+            Import JSON Backup
+            <input id="input-import-json" type="file" accept="application/json,.json" hidden />
+          </label>
+          <button id="btn-export-csv" class="btn-secondary" type="button">Export CSV Report</button>
+          <button id="btn-clear-history" class="btn-danger-outline" type="button">Clear All History</button>
+        </div>
+      </section>
+
+      <!-- Install on iPhone Guide -->
+      <section class="card settings-card">
+        <h3 class="card-subtitle">Install &amp; Offline Use (iPhone)</h3>
+        <ul class="guide-list">
+          <li><strong>Safari on iPhone:</strong> Tap the <strong>Share</strong> button, then tap <strong>Add to Home Screen</strong>.</li>
+          <li><strong>Chrome on iPhone:</strong> Tap the <strong>Share</strong> icon in the address bar and choose <strong>Add to Home Screen</strong> (availability varies by iOS version).</li>
+          <li><strong>Offline Ready:</strong> Wait until the top status badge shows <strong>Offline Ready</strong> before turning on Airplane Mode.</li>
+        </ul>
+        <p class="field-hint">Nutrition values are reference estimates from USDA FoodData Central and ICMR-NIN IFCT 2017 and may vary by brand and preparation.</p>
+      </section>
+    </section>
+  </main>
+
+  <!-- Bottom Tab Navigation -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-tab active" data-view="today" type="button">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6"/></svg>
+      <span>Today</span>
+    </button>
+    <button class="nav-tab" data-view="recipes" type="button">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+      <span>Recipes</span>
+    </button>
+    <button class="nav-tab" data-view="history" type="button">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>History</span>
+    </button>
+    <button class="nav-tab" data-view="settings" type="button">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Edit Food Portion -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-food-header">
+          <img id="edit-food-img" src="assets/images/fallback.svg" alt="" class="modal-thumb" />
+          <div>
+            <h3 id="edit-modal-title" class="modal-title">Edit Portion</h3>
+            <p id="edit-food-basis" class="modal-sub"></p>
+          </div>
+        </div>
+        <button id="btn-close-edit" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div id="edit-food-note" class="info-callout hidden"></div>
+
+      <div class="qty-stepper-row">
+        <button id="btn-qty-minus" class="stepper-btn" type="button" aria-label="Decrease quantity">−</button>
+        <div class="qty-input-wrap">
+          <input id="edit-qty-input" type="number" inputmode="decimal" min="1" step="1" class="qty-input" aria-label="Quantity" />
+          <span id="edit-qty-unit" class="qty-unit">g</span>
+        </div>
+        <button id="btn-qty-plus" class="stepper-btn" type="button" aria-label="Increase quantity">+</button>
+      </div>
+
+      <div id="edit-live-macros" class="live-macro-preview"></div>
+
+      <div class="form-row compact-row">
+        <label for="edit-dish-select">Meal Section</label>
+        <select id="edit-dish-select" class="select-input">
+          <option value="dish1">Dish 1 — Protein Preparation</option>
+          <option value="dish2">Dish 2 — Flexible Meal</option>
+        </select>
+      </div>
+
+      <label class="checkbox-row">
+        <input id="edit-save-preset" type="checkbox" />
+        <span>Save this quantity as my new default preset</span>
+      </label>
+
+      <div class="modal-actions">
+        <button id="btn-edit-reset-default" class="btn-secondary" type="button">Reset Default</button>
+        <button id="btn-edit-save" class="btn-primary" type="button">Save Changes</button>
+      </div>
+      <button id="btn-edit-delete" class="btn-text-danger full-width" type="button">Remove from Today's Meals</button>
+    </div>
+  </div>
+
+  <!-- Modal: Create Custom Recipe -->
+  <div id="recipe-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="recipe-modal-title">
+    <div class="modal-sheet modal-sheet-tall">
+      <div class="modal-head">
+        <h3 id="recipe-modal-title" class="modal-title">Create Custom Recipe</h3>
+        <button id="btn-close-recipe" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="form-stack">
+        <label for="recipe-name-input">Recipe Name</label>
+        <input id="recipe-name-input" type="text" class="text-input" placeholder="e.g. Grilled Prawns + Broccoli" maxlength="60" />
+
+        <label for="recipe-dish-select">Default Meal Section</label>
+        <select id="recipe-dish-select" class="select-input">
+          <option value="dish1">Dish 1 — Protein Preparation</option>
+          <option value="dish2">Dish 2 — Flexible Meal</option>
+        </select>
+
+        <label for="recipe-food-picker">Add Ingredient</label>
+        <div class="picker-row">
+          <select id="recipe-food-picker" class="select-input"></select>
+          <button id="btn-recipe-add-ing" class="btn-secondary" type="button">Add</button>
+        </div>
+
+        <div id="recipe-draft-items" class="draft-items-list"></div>
+        <div id="recipe-draft-totals" class="live-macro-preview"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-recipe-cancel" class="btn-secondary" type="button">Cancel</button>
+        <button id="btn-recipe-save" class="btn-primary" type="button">Save Recipe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast with Undo -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-message"></span>
+    <button id="btn-toast-undo" class="toast-undo hidden" type="button">Undo</button>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

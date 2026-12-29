@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "Diet Skill \u2014 Personal Nutrition Tracker",
+  "short_name": "Diet Skill",
+  "description": "Offline-first personal nutrition tracker. Tap foods to log preset portions and automatically calculate calories, protein, carbs, fat, and fibre.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F6F2",
+  "theme_color": "#F7F6F2",
+  "categories": [
+    "health",
+    "fitness",
+    "food"
+  ],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
